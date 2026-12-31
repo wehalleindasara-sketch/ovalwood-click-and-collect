@@ -71,3 +71,4 @@ input, select {
 .number { font-size: 44px; font-weight: 700; line-height: 1.1; margin: 0; }
 .alert { border-left: 6px solid var(--alert); }
 .alert h1 { color: var(--alert); }
+.demo { margin: 0; padding: 10px 16px; background: #fff3cd; text-align: center; }
