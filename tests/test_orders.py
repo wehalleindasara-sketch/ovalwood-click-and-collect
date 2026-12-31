@@ -1,3 +1,5 @@
+import sqlite3
+
 import pytest
 
 from ovalwood import create_app, orders
@@ -13,18 +15,69 @@ def test_total():
 
 
 def test_order_and_pack(client):
-    reply = client.post("/order", data={"shop": "mill", "email": "a@example.org", "time": "17:00", "milk": "2"})
+    reply = client.post(
+        "/order",
+        data={"shop": "mill", "email": "a@example.org", "time": "17:00", "milk": "2"}
+    )
     assert reply.status_code == 200
     assert len(client.get("/pack/mill").json["orders"]) == 1
     client.post("/pack/1/ready")
     assert client.get("/ready/1").json["status"] == "ready"
 
 
-
 def test_seventh_order_is_refused(client):
-    booking = {"shop": "mill", "email": "a@example.org", "time": "17:00", "milk": "1"}
+    booking = {
+        "shop": "mill",
+        "email": "a@example.org",
+        "time": "17:00",
+        "milk": "1"
+    }
     for _ in range(6):
         assert client.post("/order", data=booking).status_code == 200
     reply = client.post("/order", data=booking)
     assert reply.status_code == 409
     assert len(client.get("/pack/mill").json["orders"]) == 6
+
+
+def test_full_time_is_free_on_another_day(client):
+    booking = {
+        "shop": "mill",
+        "email": "a@example.org",
+        "date": "2027-01-04",
+        "time": "17:00",
+        "milk": "1"
+    }
+    for _ in range(6):
+        client.post("/order", data=booking)
+
+    assert client.post("/order", data=booking).status_code == 409
+
+    booking["date"] = "2027-01-05"
+    assert client.post("/order", data=booking).status_code == 200
+
+
+def test_old_database_gets_the_date_column(tmp_path):
+    path = str(tmp_path / "old.db")
+    old = sqlite3.connect(path)
+    old.execute(
+        "CREATE TABLE orders (number INTEGER PRIMARY KEY, shop TEXT, email TEXT, time TEXT, status TEXT DEFAULT 'open')"
+    )
+    old.execute(
+        "INSERT INTO orders (shop, email, time) VALUES ('mill', 'a@example.org', '17:00')"
+    )
+    old.commit()
+    old.close()
+
+    client = create_app(path).test_client()
+    reply = client.post(
+        "/order",
+        data={
+            "shop": "mill",
+            "email": "a@example.org",
+            "date": "2027-01-04",
+            "time": "17:00",
+            "milk": "1"
+        }
+    )
+    assert reply.status_code == 200
+    assert len(client.get("/pack/mill").json["orders"]) == 2

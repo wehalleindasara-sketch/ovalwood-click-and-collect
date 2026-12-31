@@ -1,6 +1,7 @@
 """Ovalwood Grocers: order online and collect in the shop."""
 import os
 import sqlite3
+from datetime import date
 
 from flask import Flask, g, render_template, request
 
@@ -34,12 +35,14 @@ def create_app(database=None):
     @app.post("/order")
     def order():
         items = {name: int(request.form.get(name) or 0) for name in orders.PRODUCTS}
+        day = request.form.get("date") or date.today().isoformat()
 
         try:
             number = orders.place(
                 db(),
                 request.form["shop"],
                 request.form["email"],
+                day,
                 request.form["time"],
                 items
             )
