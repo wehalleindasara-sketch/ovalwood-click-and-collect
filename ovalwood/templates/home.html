@@ -1,43 +1,45 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>Ovalwood Grocers</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            color: #b5b5b5;
-            width: 900px;
-        }
-        input, select {
-            margin: 4px;
-        }
-    </style>
-</head>
-<body>
-    <h1>Order and collect</h1>
+{% extends "base.html" %}
+{% block title %}Order and collect | Ovalwood Grocers{% endblock %}
+{% block content %}
+<h1>Order and collect</h1>
+<p class="intro">Choose your shopping, then the shop, day and time to collect it.</p>
 
-    <form method="post" action="/order">
-        {% for name, price in products.items() %}
-            <p>
-                {{ name }} ({{ "%.2f"|format(price) }})
-                <input name="{{ name }}" size="3">
-            </p>
-        {% endfor %}
+<form method="post" action="/order">
+  <section>
+    <h2>Your shopping</h2>
+    {% for name, price in products.items() %}
+    <div class="product">
+      <label for="{{ name }}">{{ name }}</label>
+      <span class="price">£{{ "%.2f"|format(price) }}</span>
+      <input id="{{ name }}" name="{{ name }}" type="number" min="0" value="0">
+    </div>
+    {% endfor %}
+  </section>
 
-        <p>
-            <select name="shop">
-                {% for key, name in shops.items() %}
-                    <option value="{{ key }}">{{ name }}</option>
-                {% endfor %}
-            </select>
+  <section>
+    <h2>Your collection</h2>
+    <div class="fields">
+      <div>
+        <label for="shop">Shop</label>
+        <select id="shop" name="shop">
+          {% for key, name in shops.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="date">Day</label>
+        <input id="date" name="date" type="date" required>
+      </div>
+      <div>
+        <label for="time">Time (on the hour or half hour)</label>
+        <input id="time" name="time" type="time" step="1800" required>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+    </div>
+  </section>
 
-            <input name="date" type="date" required>
-            <input name="time" placeholder="17:00" required>
-            <input name="email" type="email" placeholder="Email" required>
-        </p>
-
-        <button type="submit">Order</button>
-    </form>
-</body>
-</html>
+  <button class="button">Place order</button>
+</form>
+{% endblock %}

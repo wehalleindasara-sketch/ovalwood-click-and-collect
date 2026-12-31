@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Please choose another time | Ovalwood Grocers{% endblock %}
+{% block content %}
+<section class="alert">
+  <h1>This time is full</h1>
+  <p>{{ message }}</p>
+  <p>Your order was not placed.</p>
+</section>
+<a class="button" href="/">Choose another time</a>
+{% endblock %}

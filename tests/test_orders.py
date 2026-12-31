@@ -81,3 +81,10 @@ def test_old_database_gets_the_date_column(tmp_path):
     )
     assert reply.status_code == 200
     assert len(client.get("/pack/mill").json["orders"]) == 2
+
+
+def test_pages_are_readable_on_a_small_screen(client):
+    page = client.get("/").text
+    style = client.get("/static/style.css").text
+    assert 'name="viewport"' in page
+    assert "#b5b5b5" not in page + style

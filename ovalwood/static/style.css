@@ -1,0 +1,73 @@
+/* Ovalwood Grocers. Text is at least 16px. The page works at 320px wide. */
+:root {
+  --ink: #1d2b22;      /* main text */
+  --quiet: #4a5a50;    /* smaller notes */
+  --green: #1f5c3a;    /* header and button */
+  --line: #c9d3cb;
+  --paper: #f4f6f1;
+  --card: #ffffff;
+  --alert: #8c2f12;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.5 system-ui, "Segoe UI", sans-serif;
+}
+header { background: var(--green); color: #ffffff; padding: 18px 16px; }
+header p { margin: 0 auto; max-width: 680px; font-size: 20px; font-weight: 700; }
+main { max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+.intro { color: var(--quiet); margin: 0 0 24px; }
+section {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 16px;
+  margin-bottom: 18px;
+}
+.product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.product:first-of-type { border-top: 0; }
+.product label { flex: 1; font-weight: 600; text-transform: capitalize; }
+.price { color: var(--quiet); }
+.product input { width: 76px; text-align: center; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.fields label { display: block; font-weight: 600; margin-bottom: 4px; }
+input, select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid #6b7a70;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+}
+.button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: #174a2e; }
+:focus-visible { outline: 3px solid #d98a00; outline-offset: 2px; }
+.number { font-size: 44px; font-weight: 700; line-height: 1.1; margin: 0; }
+.alert { border-left: 6px solid var(--alert); }
+.alert h1 { color: var(--alert); }
