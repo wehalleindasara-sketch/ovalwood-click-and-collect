@@ -16,7 +16,7 @@ Kofi's current release process is manual: at about 21:00 on Sunday he copies the
 - **Workflow URL:** https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/workflows/check.yml
 - **Green run:** https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868
 - **Red run and repair:** [Red run](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52963447197). The new test failed with `assert 200 == 409`, because the app accepted a seventh order for the same collection time. GitHub blocked the merge. Repair: `place()` now counts the orders for the same shop and time and refuses the seventh with code 409. [Green run](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52964647802).
-- **Live application:** https://wehalleindasara.pythonanywhere.com (first release: commit `f44f685`, 31 December 2026, seen live at 19:12)
+- **Live application:** https://wehalleindasara.pythonanywhere.com (first release: commit `f44f685`, 31 December 2026, seen live at 19:12). Current version: commit `211cbb4`, released on 31 December 2026 at 21:47
 - **Secrets:** Keep deployment and message-service keys in the cloud secret store or GitHub Actions encrypted secrets. Do not commit them to the repository, container image or logs.
 - **Build once:** Build one immutable image identified by commit or version, test that image and promote the same image to production. Rebuilding separately could produce a different artefact from the one that passed tests.
 
