@@ -11,6 +11,8 @@ SHOPS = {
 
 SLOT_LIMITS = {"mill": 6}
 
+LAST_COLLECTION = {"station": "18:00"}
+
 
 class SlotFull(Exception):
     """This collection time has no space left."""
@@ -45,6 +47,12 @@ def total(items):
 
 
 def place(db, shop, email, date, time, items):
+    last = LAST_COLLECTION.get(shop)
+    if last is not None and time > last:
+        raise SlotFull(
+            f"The last collection at this shop is {last}. Please choose an earlier time."
+        )
+
     limit = SLOT_LIMITS.get(shop)
 
     booked = db.execute(
