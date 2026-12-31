@@ -28,6 +28,11 @@ def create_app(database=None):
     with app.app_context():
         orders.create_tables(db())
 
+    @app.get("/health")
+    def health():
+        db().execute("SELECT 1 FROM orders LIMIT 1")
+        return {"status": "ok"}
+
     @app.get("/")
     def home():
         return render_template("home.html", products=orders.PRODUCTS, shops=orders.SHOPS)
@@ -54,11 +59,14 @@ def create_app(database=None):
     @app.get("/ready/<int:number>")
     def ready(number):
         row = orders.find(db(), number)
-        return {"number": number, "email": row["email"], "status": row["status"]}
+        if row is None:
+            return {"error": "Order not found"}, 404
+        return {"number": number, "status": row["status"]}
 
     @app.get("/pack/<shop>")
     def pack(shop):
-        return {"orders": [dict(r) for r in orders.open_orders(db(), shop)]}
+        return {"orders": [{key: r[key] for key in ("number", "collection_date", "time", "status")}
+                           for r in orders.open_orders(db(), shop)]}
 
     @app.post("/pack/<int:number>/ready")
     def mark_ready(number):
