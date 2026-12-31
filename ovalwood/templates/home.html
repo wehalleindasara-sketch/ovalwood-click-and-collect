@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Ovalwood Grocers</title>
+<style>body{font-family:sans-serif;color:#b5b5b5;width:900px}input,select{margin:4px}</style></head>
+<body>
+<h1>Order and collect</h1>
+<form method="post" action="/order">
+{% for name, price in products.items() %}<p>{{ name }} ({{ "%.2f"|format(price) }}) <input name="{{ name }}" size="3"></p>{% endfor %}
+<p><select name="shop">{% for key, name in shops.items() %}<option value="{{ key }}">{{ name }}</option>{% endfor %}</select>
+<input name="time" placeholder="17:00"> <input name="email" placeholder="Email"></p>
+<button>Order</button>
+</form>
+</body>
+</html>

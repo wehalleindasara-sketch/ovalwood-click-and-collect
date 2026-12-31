@@ -1,0 +1,54 @@
+"""Ovalwood Grocers: order online and collect in the shop."""
+import os
+import sqlite3
+
+from flask import Flask, g, render_template, request
+
+from . import orders
+
+VERSION = "2.3"
+
+
+def create_app(database=None):
+    app = Flask(__name__)
+    app.config["DATABASE"] = database or os.environ.get("DATABASE", "ovalwood.db")
+
+    def db():
+        if "db" not in g:
+            g.db = sqlite3.connect(app.config["DATABASE"])
+            g.db.row_factory = sqlite3.Row
+        return g.db
+
+    @app.teardown_appcontext
+    def close(error):
+        if "db" in g:
+            g.pop("db").close()
+
+    with app.app_context():
+        orders.create_tables(db())
+
+    @app.get("/")
+    def home():
+        return render_template("home.html", products=orders.PRODUCTS, shops=orders.SHOPS)
+
+    @app.post("/order")
+    def order():
+        items = {name: int(request.form.get(name) or 0) for name in orders.PRODUCTS}
+        number = orders.place(db(), request.form["shop"], request.form["email"], request.form["time"], items)
+        return render_template("thanks.html", number=number, total=orders.total(items))
+
+    @app.get("/ready/<int:number>")
+    def ready(number):
+        row = orders.find(db(), number)
+        return {"number": number, "email": row["email"], "status": row["status"]}
+
+    @app.get("/pack/<shop>")
+    def pack(shop):
+        return {"orders": [dict(r) for r in orders.open_orders(db(), shop)]}
+
+    @app.post("/pack/<int:number>/ready")
+    def mark_ready(number):
+        orders.set_ready(db(), number)
+        return {"number": number, "status": "ready"}
+
+    return app
