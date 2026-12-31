@@ -34,6 +34,7 @@ def test_seventh_order_is_refused(client):
     }
     for _ in range(6):
         assert client.post("/order", data=booking).status_code == 200
+
     reply = client.post("/order", data=booking)
     assert reply.status_code == 409
     assert len(client.get("/pack/mill").json["orders"]) == 6
@@ -88,3 +89,20 @@ def test_pages_are_readable_on_a_small_screen(client):
     style = client.get("/static/style.css").text
     assert 'name="viewport"' in page
     assert "#b5b5b5" not in page + style
+
+
+def test_station_last_collection_is_six_oclock(client):
+    booking = {
+        "shop": "station",
+        "email": "a@example.org",
+        "date": "2027-01-04",
+        "time": "18:00",
+        "milk": "1"
+    }
+    assert client.post("/order", data=booking).status_code == 200
+
+    booking["time"] = "18:01"
+    assert client.post("/order", data=booking).status_code == 409
+
+    booking["shop"] = "mill"
+    assert client.post("/order", data=booking).status_code == 200
