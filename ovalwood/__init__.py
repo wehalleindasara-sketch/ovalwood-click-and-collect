@@ -47,7 +47,7 @@ def create_app(database=None):
                 items
             )
         except orders.SlotFull as problem:
-            return str(problem), 409
+            return render_template("problem.html", message=str(problem)), 409
 
         return render_template("thanks.html", number=number, total=orders.total(items))
 

@@ -6,8 +6,8 @@ Kofi's current release process is manual: at about 21:00 on Sunday he copies the
 
 | Gate | What it does | What it prevents | Actual duration / evidence |
 |---|---|---|---|
-| Install pinned dependencies in a clean environment | Recreates the build environment | Missing or drifting dependencies | ___ s, [run 1](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868) |
-| Run automated unit and route tests | Checks business rules and routes | Known functional regressions | ___ s (whole run: 17 s), [run 1](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868) |
+| Install pinned dependencies in a clean environment | Recreates the build environment | Missing or drifting dependencies | 5 s, [run 1](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868) |
+| Run automated unit and route tests | Checks business rules and routes | Known functional regressions | Under 1 s for 2 tests (shown as 0 s; job 10 s, whole run 17 s), [run 1](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868) |
 | Static checks and dependency review | Checks code quality and package risks | Avoidable defects and known vulnerable dependencies | Not built yet |
 | Build a versioned container image | Packages the tested application | Differences between local and deployed environments | Not built yet |
 | Deploy to staging and run smoke tests | Checks startup and key journeys | Broken package reaching production | Not built yet |
@@ -15,7 +15,7 @@ Kofi's current release process is manual: at about 21:00 on Sunday he copies the
 
 - **Workflow URL:** https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/workflows/check.yml
 - **Green run:** https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868
-- - **Red run and repair:** [Red run](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52963447197). The new test failed with `assert 200 == 409`, because the app accepted a seventh order for the same collection time. GitHub blocked the merge. Repair: [to complete].
+- **Red run and repair:** [Red run](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52963447197). The new test failed with `assert 200 == 409`, because the app accepted a seventh order for the same collection time. GitHub blocked the merge. Repair: `place()` now counts the orders for the same shop and time and refuses the seventh with code 409. [Green run](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52964647802).
 - **Live application:** [Add actual deployed URL]
 - **Secrets:** Keep deployment and message-service keys in the cloud secret store or GitHub Actions encrypted secrets. Do not commit them to the repository, container image or logs.
 - **Build once:** Build one immutable image identified by commit or version, test that image and promote the same image to production. Rebuilding separately could produce a different artefact from the one that passed tests.
@@ -35,3 +35,5 @@ Keep the previous known-good image available. Use backward-compatible database m
 **Database approach:** Prefer additive migrations: add a nullable column first, deploy code that supports both old and new schema, backfill data, then remove old fields only in a later release. Do not combine a destructive schema change with an application release that still needs the old schema.
 
 **How this would prevent a repeat of the 11 October incident:** The pipeline should run tests and a migration check before production. The deployment should verify that the telephone-number column exists and run a smoke test. If the migration or smoke test fails, stop the release and keep the previous version live.
+
+**README handover test:** Ask a new team member to follow the README without verbal help. Record the exact step where they stop and improve the instructions. Result: [to complete].
