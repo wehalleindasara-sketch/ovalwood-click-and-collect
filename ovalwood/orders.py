@@ -1,6 +1,18 @@
 """Rules and data for orders."""
+
 PRODUCTS = {"apples": 2.40, "bread": 3.10, "fish": 7.95, "milk": 1.35}
-SHOPS = {"mill": "Mill Street", "station": "At the station", "park": "Park Road", "harbour": "Harbour"}
+SHOPS = {
+    "mill": "Mill Street",
+    "station": "At the station",
+    "park": "Park Road",
+    "harbour": "Harbour",
+}
+
+SLOT_LIMITS = {"mill": 6}
+
+
+class SlotFull(Exception):
+    """This collection time has no space left."""
 
 
 def create_tables(db):
@@ -15,10 +27,24 @@ def total(items):
 
 
 def place(db, shop, email, time, items):
-    cursor = db.execute("INSERT INTO orders (shop, email, time) VALUES (?, ?, ?)", (shop, email, time))
+    limit = SLOT_LIMITS.get(shop)
+    booked = db.execute(
+        "SELECT COUNT(*) FROM orders WHERE shop = ? AND time = ?",
+        (shop, time)
+    ).fetchone()[0]
+
+    if limit is not None and booked >= limit:
+        raise SlotFull(f"{time} is full. Please choose another time.")
+
+    cursor = db.execute(
+        "INSERT INTO orders (shop, email, time) VALUES (?, ?, ?)",
+        (shop, email, time)
+    )
+
     for name, quantity in items.items():
         if quantity:
             db.execute("INSERT INTO items VALUES (?, ?, ?)", (cursor.lastrowid, name, quantity))
+
     db.commit()
     return cursor.lastrowid
 
@@ -28,7 +54,10 @@ def find(db, number):
 
 
 def open_orders(db, shop):
-    return db.execute("SELECT * FROM orders WHERE shop = ? AND status = 'open' ORDER BY time", (shop,)).fetchall()
+    return db.execute(
+        "SELECT * FROM orders WHERE shop = ? AND status = 'open' ORDER BY time",
+        (shop,)
+    ).fetchall()
 
 
 def set_ready(db, number):
