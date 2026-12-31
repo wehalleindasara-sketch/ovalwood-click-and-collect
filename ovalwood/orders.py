@@ -53,6 +53,8 @@ def place(db, shop, email, date, time, items):
             f"The last collection at this shop is {last}. Please choose an earlier time."
         )
 
+    # Lock first, so that two customers cannot both take the last place.
+    db.execute("BEGIN IMMEDIATE")
     limit = SLOT_LIMITS.get(shop)
 
     booked = db.execute(
@@ -61,6 +63,7 @@ def place(db, shop, email, date, time, items):
     ).fetchone()[0]
 
     if limit is not None and booked >= limit:
+        db.rollback()
         raise SlotFull(f"{time} on {date} is full. Please choose another time.")
 
     cursor = db.execute(

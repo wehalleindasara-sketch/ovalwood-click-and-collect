@@ -1,4 +1,6 @@
 import sqlite3
+import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -106,3 +108,24 @@ def test_station_last_collection_is_six_oclock(client):
 
     booking["shop"] = "mill"
     assert client.post("/order", data=booking).status_code == 200
+
+def test_orders_at_the_same_moment_stay_inside_the_limit(tmp_path):
+    path = str(tmp_path / "busy.db")
+    create_app(path)
+    start = threading.Barrier(20)
+
+    def book(number):
+        db = sqlite3.connect(path)
+        start.wait()
+        try:
+            orders.place(db, "mill", "a@example.org", "2027-01-04", "17:00", {"milk": 1})
+            return "accepted"
+        except orders.SlotFull:
+            return "refused"
+        finally:
+            db.close()
+
+    with ThreadPoolExecutor(20) as customers:
+        answers = list(customers.map(book, range(20)))
+    assert answers.count("accepted") == 6
+    assert answers.count("refused") == 14
