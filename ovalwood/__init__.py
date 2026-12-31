@@ -34,7 +34,18 @@ def create_app(database=None):
     @app.post("/order")
     def order():
         items = {name: int(request.form.get(name) or 0) for name in orders.PRODUCTS}
-        number = orders.place(db(), request.form["shop"], request.form["email"], request.form["time"], items)
+
+        try:
+            number = orders.place(
+                db(),
+                request.form["shop"],
+                request.form["email"],
+                request.form["time"],
+                items
+            )
+        except orders.SlotFull as problem:
+            return str(problem), 409
+
         return render_template("thanks.html", number=number, total=orders.total(items))
 
     @app.get("/ready/<int:number>")
