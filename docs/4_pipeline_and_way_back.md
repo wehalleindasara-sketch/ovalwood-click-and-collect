@@ -6,15 +6,15 @@ Kofi's current release process is manual: at about 21:00 on Sunday he copies the
 
 | Gate | What it does | What it prevents | Actual duration / evidence |
 |---|---|---|---|
-| Install pinned dependencies in a clean environment | Recreates the build environment | Missing or drifting dependencies | Add duration from a real Actions run |
-| Run automated unit and route tests | Checks business rules and routes | Known functional regressions | Add duration and run URL |
-| Static checks and dependency review | Checks code quality and package risks | Avoidable defects and known vulnerable dependencies | Add duration and run URL |
-| Build a versioned container image | Packages the tested application | Differences between local and deployed environments | Add duration and image tag |
-| Deploy to staging and run smoke tests | Checks startup and key journeys | Broken package reaching production | Add duration and staging evidence |
-| Approved production deployment and post-deploy smoke test | Releases and checks the live service | Unreviewed or failed release going unnoticed | Add duration and live URL |
+| Install pinned dependencies in a clean environment | Recreates the build environment | Missing or drifting dependencies | ___ s, [run 1](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868) |
+| Run automated unit and route tests | Checks business rules and routes | Known functional regressions | ___ s (whole run: 17 s), [run 1](https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868) |
+| Static checks and dependency review | Checks code quality and package risks | Avoidable defects and known vulnerable dependencies | Not built yet |
+| Build a versioned container image | Packages the tested application | Differences between local and deployed environments | Not built yet |
+| Deploy to staging and run smoke tests | Checks startup and key journeys | Broken package reaching production | Not built yet |
+| Approved production deployment and post-deploy smoke test | Releases and checks the live service | Unreviewed or failed release going unnoticed | Not built yet |
 
-- **Workflow URL:** [Add actual GitHub Actions workflow link]
-- **Green run:** [Add actual successful run link]
+- **Workflow URL:** https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/workflows/check.yml
+- **Green run:** https://github.com/wehalleindasara-sketch/ovalwood-click-and-collect/actions/runs/52959499868
 - **Red run and repair:** [Add actual failed run link, explain failure and fix]
 - **Live application:** [Add actual deployed URL]
 - **Secrets:** Keep deployment and message-service keys in the cloud secret store or GitHub Actions encrypted secrets. Do not commit them to the repository, container image or logs.

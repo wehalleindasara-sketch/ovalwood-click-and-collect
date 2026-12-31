@@ -18,3 +18,13 @@ def test_order_and_pack(client):
     assert len(client.get("/pack/mill").json["orders"]) == 1
     client.post("/pack/1/ready")
     assert client.get("/ready/1").json["status"] == "ready"
+
+
+
+def test_seventh_order_is_refused(client):
+    booking = {"shop": "mill", "email": "a@example.org", "time": "17:00", "milk": "1"}
+    for _ in range(6):
+        assert client.post("/order", data=booking).status_code == 200
+    reply = client.post("/order", data=booking)
+    assert reply.status_code == 409
+    assert len(client.get("/pack/mill").json["orders"]) == 6
